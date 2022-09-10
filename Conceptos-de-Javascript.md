@@ -66,7 +66,7 @@ y fuera de él esa referencia ya no existe. Lo mismo pasa con `let`, la única d
 # Closures
 
 Ya teniendo claro el tema de los scopes, podemos ir un paso más allá con las closures.
-Una closure se define como una función dentro de otra función, la cual tiene acceso a las variables definidas en la función principal.
+Una closure se define como una función dentro de otra función, la cual tiene acceso a su propio scope y al scope de la función principal.
 Es decir, por ejemplo:
 
 ```javascript
