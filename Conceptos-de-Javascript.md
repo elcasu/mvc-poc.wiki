@@ -147,3 +147,5 @@ function User(firstName, lastName) {
 En el ejemplo, nuestra "clase" sería `User`, los atributos privados (accesibles solo desde un closure dentro de User) son las constantes declaradas con el prefijo `_`, lo cual es solo una convención para distinguir entre algo privado y público.
 
 Nótese que también tenemos definido un "método privado" `_validateState()`, que solo puede ser llamado dentro de User, ya que no se expone en el return.
+
+Y finalmente los "métodos públicos", que son las referencias que retorna `User` para ser accedidas desde afuera.
