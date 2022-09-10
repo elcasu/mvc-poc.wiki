@@ -62,3 +62,88 @@ miBloque dentro del if: 3
 
 Y terminará con el error `ReferenceError: miBloque is not defined`. Ésto se debe a que `miBloque` fué declarada dentro del bloque `if`
 y fuera de él esa referencia ya no existe. Lo mismo pasa con `let`, la única diferencia entre ambas es que la primera no nos permite modificar su valor, y la segunda si.
+
+# Closures
+
+Ya teniendo claro el tema de los scopes, podemos ir un paso más allá con las closures.
+Una closure se define como una función dentro de otra función, la cual tiene acceso a las variables definidas en la función principal.
+Es decir, por ejemplo:
+
+```javascript
+function user(firstName, lastName) {
+  function getFullName() {
+    return `${firstName} ${lastName}`
+  }
+
+  return {
+    getFullName
+  }
+}
+```
+
+Teniendo en cuenta lo mencionado anteriormente, sabemos que `getFullName()` queda definida dentro de la función `user()`. Esto significa que no puede accederse desde afuera.
+
+Lo interesante es que la función `user()` *retorna la función interna* `getFullName()`.
+
+> Nótese que en éste caso retornamos una *referencia* a la función, por lo que no le ponemos los paréntesis (si así fuera e hicieramos un `return { getFullName: getFullName() }, estaríamos ejecutando la función en lugar de devolver la referencia para ser llamada luego.
+
+Esto nos permite acceder a la referencia de `getFullName()` desde afuera, por lo que podemos hacer:
+
+```javascript
+const myUser = user('Jorge', 'Sarlanga')
+console.log(myUser.getFullName()) // -> salida: Jorge Sarlanga
+```
+
+Es interesante ver qué pasa acá. Primero llamamos a la función `user()`. Los parámetros pasados a (y usados por) la función `user()`, por lo que vimos, dejan de ser accesibles. Sin embargo, `myUser` es una *función*, y al ser una closure, preserva su propio scope y además <u>**preserva el scope de la función padre**</u>
+
+Ésto quiere decir que cuando hacemos la llamada `myUser.getFullName()`, `myUser` aún tiene disponibles los valores de `firstName` y `lastName`. De nuevo, ésta disponibilidad está en el scope de `myUser`.
+
+Entonces, podemos hacer lo siguiente:
+
+```javascript
+const user1 = user('Jorge', 'Sarlanga')
+const user2 = user('María', 'López')
+
+console.log(user1.getFullName()) // -> salida: Jorge Sarlanga
+console.log(user2.getFullName()) // -> salida: María López
+```
+
+Ahora, para qué nos sirve ésto? Javascript no es un lenguaje pensado para ser orientado a objetos (al menos en ES5), pero podemos "imitar" ese comportamiento con closures.
+
+```javascript
+function User(firstName, lastName) {
+  let _id = someRandomValue()
+  let _state = 'inactive'
+  let _address
+  const _userStates = ['active', 'inactive']
+
+  function _validateState(state) {
+    return _userStates.includes(state)
+  }
+
+  function getFullName() {
+    return `${_firstName} ${_lastName}`
+  }
+
+  function setState(state) {
+    if(!_validateState(state)) {
+      throw new Error('Invalid state')
+    }
+    _state = state
+  }
+
+  function getState() {
+    return _state
+  }
+
+  return {
+    getFullName,
+    setState,
+    getState
+  }
+}
+```
+
+En el ejemplo, nuestra "clase" sería `User`, los atributos privados (accesibles solo desde un closure dentro de User) son las constantes declaradas con el prefijo `_`, lo cual es solo una convención para distinguir entre algo privado y público.
+
+Nótese que también tenemos definido un "método privado" `_validateState()`, que solo puede ser llamado dentro de User, ya que no se expone en el return.
